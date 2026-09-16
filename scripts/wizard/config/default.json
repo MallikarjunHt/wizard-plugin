@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "workingDirectory": "",
+  "model": {
+    "mode": "auto",
+    "fixedModel": "claude-sonnet-4-6",
+    "autoTiers": {
+      "simple":  "claude-haiku-4-5-20251001",
+      "medium":  "claude-sonnet-4-6",
+      "complex": "claude-opus-4-8"
+    }
+  },
+  "knowledge": {
+    "graphPath": "graphify-out/graph.json",
+    "autoQuery": true,
+    "fallbackGlob": "**/*.{md,txt,java,ts,py}",
+    "maxContextTokens": 6000,
+    "weights": {
+      "graph": 0.5,
+      "qmd": 0.3,
+      "relational": 0.2
+    },
+    "lucenedb": {
+      "enabled": true,
+      "indexDir": "lucenedb-index"
+    },
+    "relational": {
+      "enabled": false,
+      "graphPath": "wizard-knowledge/graph.json",
+      "autoExtractLinks": true,
+      "scanPaths": []
+    },
+    "reranker": {
+      "enabled": false,
+      "model": "zerank-2",
+      "topN": 10
+    }
+  },
+  "tools": {
+    "permissionsConfigured": false,
+    "globalAllowlist": []
+  },
+  "team": {
+    "enabled": true,
+    "roles": {
+      "architect":   { "enabled": true,  "modelOverride": null },
+      "seniorDev":   { "enabled": true,  "modelOverride": null },
+      "javaDev":     { "enabled": true,  "modelOverride": null },
+      "angularDev":  { "enabled": true,  "modelOverride": null },
+      "uiDev":       { "enabled": true,  "modelOverride": null },
+      "reactDev":    { "enabled": false, "modelOverride": null },
+      "pythonDev":   { "enabled": false, "modelOverride": null },
+      "devops":      { "enabled": false, "modelOverride": null },
+      "qa":          { "enabled": true,  "modelOverride": null },
+      "ba":          { "enabled": true,  "modelOverride": null },
+      "dba":         { "enabled": true,  "modelOverride": null },
+      "securityEng": { "enabled": false, "modelOverride": null }
+    }
+  }
+}
