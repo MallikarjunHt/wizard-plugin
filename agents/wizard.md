@@ -54,7 +54,7 @@ Before routing, query all enabled knowledge sources using the unified retrieval 
 /c/Python312/python -c "
 import json, sys
 from pathlib import Path
-sys.path.insert(0, 'C:/projects/wizard')
+sys.path.insert(0, r'${CLAUDE_PLUGIN_ROOT}/scripts/wizard')
 from retrieval.unified import retrieve
 from wizard.config import load, get_working_dir, get_knowledge_cfg, merge_knowledge_defaults
 cfg = load()
@@ -63,6 +63,10 @@ kc = merge_knowledge_defaults(get_knowledge_cfg(cfg))
 print(retrieve('<2-sentence task summary>', wd, kc))
 "
 ```
+
+(`${CLAUDE_PLUGIN_ROOT}/scripts/wizard` is the plugin's own bundled copy — it contains
+`retrieval/` and `wizard/` as sibling packages, which is what these imports need. No
+reference to any sibling repo.)
 
 This queries up to three sources in priority order:
 1. **graphify** code graph (50%) — structural code understanding

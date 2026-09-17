@@ -26,20 +26,20 @@ done
 
 # Copy skill
 echo "  Copying skill..."
-cp "$REPO_DIR/skills/wizard/SKILL.md" "$SKILLS_DIR/wizard/SKILL.md"
-echo "    + skills/wizard/SKILL.md"
+cp "$REPO_DIR/skills/wiz/SKILL.md" "$SKILLS_DIR/wizard/SKILL.md"
+echo "    + skills/wiz/SKILL.md"
 
 # Install Python knowledge modules (symlink into a discoverable location)
 WIZARD_LIB_DIR="$HOME/.wizard/lib"
 mkdir -p "$WIZARD_LIB_DIR"
-if [ -d "$REPO_DIR/knowledge" ] && [ -d "$REPO_DIR/retrieval" ] && [ -d "$REPO_DIR/wizard" ]; then
+if [ -d "$REPO_DIR/scripts/wizard/config" ] && [ -d "$REPO_DIR/scripts/wizard/retrieval" ] && [ -d "$REPO_DIR/scripts/wizard/wizard" ]; then
   echo "  Linking Python knowledge modules..."
-  ln -sfn "$REPO_DIR/knowledge" "$WIZARD_LIB_DIR/knowledge"
-  ln -sfn "$REPO_DIR/retrieval" "$WIZARD_LIB_DIR/retrieval"
-  ln -sfn "$REPO_DIR/wizard" "$WIZARD_LIB_DIR/wizard"
-  echo "    + $WIZARD_LIB_DIR/knowledge -> $REPO_DIR/knowledge"
-  echo "    + $WIZARD_LIB_DIR/retrieval -> $REPO_DIR/retrieval"
-  echo "    + $WIZARD_LIB_DIR/wizard    -> $REPO_DIR/wizard"
+  ln -sfn "$REPO_DIR/scripts/wizard/config" "$WIZARD_LIB_DIR/config"
+  ln -sfn "$REPO_DIR/scripts/wizard/retrieval" "$WIZARD_LIB_DIR/retrieval"
+  ln -sfn "$REPO_DIR/scripts/wizard/wizard" "$WIZARD_LIB_DIR/wizard"
+  echo "    + $WIZARD_LIB_DIR/config    -> $REPO_DIR/scripts/wizard/config"
+  echo "    + $WIZARD_LIB_DIR/retrieval -> $REPO_DIR/scripts/wizard/retrieval"
+  echo "    + $WIZARD_LIB_DIR/wizard    -> $REPO_DIR/scripts/wizard/wizard"
 fi
 
 echo ""

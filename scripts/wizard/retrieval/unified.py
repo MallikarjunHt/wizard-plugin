@@ -58,7 +58,7 @@ def retrieve(
     graph_path = wd / graph_cfg if not Path(graph_cfg).is_absolute() else Path(graph_cfg)
     if not lucenedb_used and _graphify.available(graph_path):
         graph_budget = int(budget * weights["graph"])
-        result = _graphify.query(task_summary, graph_path, budget=max(500, graph_budget // 4))
+        result = _graphify.query(task_summary, graph_path, budget=max(500, graph_budget))
         if result:
             parts.append(("graphify", result, weights["graph"]))
 
