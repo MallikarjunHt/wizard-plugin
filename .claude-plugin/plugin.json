@@ -1,5 +1,5 @@
 {
-  "name": "wizard",
+  "name": "wizard-orchestrator",
   "version": "1.0.0",
   "description": "Spec-driven task orchestrator: routes work through a mandatory spec -> plan -> code -> review pipeline (Blake/Archie/Quinn), with knowledge-graph context injection and per-task model tier selection. /wiz quick bypasses the pipeline for one-liners."
 }

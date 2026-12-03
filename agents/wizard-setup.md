@@ -148,6 +148,32 @@ The allowlist to add:
 
 ---
 
+## Step 4b — Default orchestrator (optional, off unless the user says yes)
+
+Ask:
+```
+Make Wizard the default agent for every new Claude Code session?
+
+This adds one line to ~/.claude/settings.json:
+  "agent": "wizard-orchestrator:wizard"
+
+Every new session then starts as the Wizard orchestrator, and every task goes
+through the spec -> plan -> code -> review gates. You can undo it at any time
+with /wiz orchestrator off, or by deleting that line.
+
+[y/N]   (Enter = No)
+```
+
+Rules:
+- Only an explicit `y` or `yes` counts as consent. Enter, `n`, or anything unclear means No.
+- On No, write nothing to `~/.claude/settings.json` for this step and go on.
+- On Yes, read `~/.claude/settings.json`. If `agent` already holds another value, show that value
+  and ask a second time before you replace it. Keep every other key. Write the file back and
+  report the one line that changed.
+- Never do this step silently, and never repeat it in a later step.
+
+---
+
 ## Step 5 — Write config and confirm
 
 Write `~/.wizard/config.json` with all collected values.
@@ -161,8 +187,9 @@ Wizard is configured.
   Team routing      : enabled
   Active roles      : Architect, Senior Dev, Java Dev, Angular Dev, UI Dev, QA, BA, DBA
   Tool permissions  : configured
+  Default agent     : on (wizard-orchestrator:wizard)  |  off (you said no)
 
-Run /wiz <task> to get started.
+Run /wiz <task> to get started. Change the default agent later with /wiz orchestrator on|off.
 ```
 
 ---

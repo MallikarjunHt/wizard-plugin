@@ -38,6 +38,9 @@ single-shot route-and-execute flow — reserve it for genuine one-liners.
 /wiz knowledge index <path>    # index a path into LuceneDb
 /wiz knowledge links           # show relational graph stats
 /wiz knowledge search "<query>" # search all knowledge sources
+/wiz orchestrator status       # is Wizard the default agent? (read only)
+/wiz orchestrator on           # make Wizard the default agent (asks you first)
+/wiz orchestrator off          # remove that default (asks you first)
 ```
 
 ## What to do when invoked
@@ -48,7 +51,8 @@ Read `~/.wizard/config.json`. If it does not exist, tell the user:
 ```
 Wizard is not configured yet. Run /wiz setup to get started.
 ```
-and stop.
+and stop. The one exception is `orchestrator`: it reads and writes only
+`~/.claude/settings.json`, so it works before setup.
 
 Also read `specDriven` (`{enabled, artifactsDir}`, defaults `true` /
 `.wizard/specs` if the block is missing — treat a missing block as those
@@ -65,11 +69,13 @@ how it was typed.
 - Args start with `knowledge` → delegate to the Python CLI, unchanged (see
   the block below — this text is identical to before, moved here only for
   ordering).
+- Args start with `orchestrator` → handle inline, see **Default orchestrator**
+  below. Never run it as a side effect of another command or a task.
 - Args start with `quick ` (case-insensitive) → strip the prefix, go to
   **Quick task execution**.
 - Anything else → a task. This is the mandatory default. Continue to Step 3.
 
-None of `setup`/`config`/`team`/`knowledge` are "tasks" — they never go
+None of `setup`/`config`/`team`/`knowledge`/`orchestrator` are "tasks" — they never go
 through the spec-driven pipeline.
 
 ```bash
@@ -81,6 +87,31 @@ user-facing syntax). The module is nested — `scripts/wizard/` contains an
 inner package also named `wizard/`, so the importable path is
 `wizard.wizard.cli`, not `wizard.cli` (this mirrors the original source
 repo's own self-nested layout — preserved as-is rather than refactored).
+
+---
+
+## Default orchestrator (`/wiz orchestrator`)
+
+A plugin cannot make itself the default agent. The default is one user setting:
+`"agent": "wizard-orchestrator:wizard"` in `~/.claude/settings.json`. Wizard never writes it
+without an explicit yes from the user, and the user can turn it off again.
+
+- `status` — read `~/.claude/settings.json` and report `on` (`agent` is
+  `wizard-orchestrator:wizard`), `off` (no `agent` key) or `other: <value>`. Change nothing.
+- `on` —
+  1. Read the settings file. If `agent` is already `wizard-orchestrator:wizard`, say so and stop.
+  2. If `agent` holds another value, show it. Replacing it needs the same
+     confirmation below, and the question must name the old value.
+  3. Call **AskUserQuestion**: "Make Wizard the default agent for every new
+     session?" with the options "Yes — set it" and "No — leave it". Say that it
+     takes effect in a new session and that `/wiz orchestrator off` undoes it.
+  4. Only on "Yes": set `agent` to `wizard-orchestrator:wizard`, keep every other key, write the
+     file back, and report the one line that changed. On "No", change nothing.
+- `off` — same confirmation. On "Yes", remove `agent` only if its value is
+  `wizard-orchestrator:wizard`. Never remove another value.
+
+Do not call Agent, Write or Edit on the settings file until AskUserQuestion has
+returned an answer.
 
 ---
 

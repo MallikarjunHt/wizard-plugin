@@ -255,16 +255,16 @@ have to actually trace, import by import, or run.
 
 ```bash
 claude --plugin-dir /path/to/wizard-plugin
-/wizard:wiz setup
+/wizard-orchestrator:wiz setup
 ```
 
 `setup` walks through working directory, model tier preferences, and which
 specialist roles you want enabled. After that:
 
 ```bash
-/wizard:wiz <task>          # the full spec -> plan -> code -> review pipeline
-/wizard:wiz quick <task>    # skip the gates for a genuine one-liner
-/wizard:wiz knowledge status
+/wizard-orchestrator:wiz <task>          # the full spec -> plan -> code -> review pipeline
+/wizard-orchestrator:wiz quick <task>    # skip the gates for a genuine one-liner
+/wizard-orchestrator:wiz knowledge status
 ```
 
 Runtime configuration lives at `~/.wizard/config.json`, outside the plugin
