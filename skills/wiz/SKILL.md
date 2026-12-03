@@ -313,6 +313,10 @@ For each unchecked (`[ ]`) task in `plan.md`, in order:
    contradicts the plan or the actual codebase, do not improvise around it —
    respond with `SPEC_DRIFT: <what the plan assumed> vs <what's actually
    true>` as the first line of your response instead of making changes."*
+   If the task changes Java or Spring Boot code (owner `javaDev`, `seniorDev`
+   or `dba`, or any task that touches `.java` files), also append the rules of
+   the section "Java / Spring Boot review (SOLID + KISS)" below, and tell the
+   specialist to write code that already follows them.
 4. Check the response for a `SPEC_DRIFT:` line (plain string match on the
    first line).
    - **If present**: stop the loop immediately. Surface it verbatim to the
@@ -340,6 +344,18 @@ a final verdict. Qa ends its response with exactly one of:
   only those tasks (their owning specialist gets Qa's failure detail appended
   to the prompt), then re-run Step 11 once they're all `[x]` again.
 
+**Java / Spring Boot changes.** If the run changed `.java` files or Spring Boot
+configuration, add the workflow of the section "Java / Spring Boot review
+(SOLID + KISS)" below to Qa's prompt. Qa applies it to the diff of this run,
+after the Definition-of-Done check, and maps the findings to the verdict:
+
+- Any **[Blocking]** finding → `VERDICT: FAIL`. List the owning tasks in
+  `FAILING TASKS:` and pass the refactored snippet of the finding to the
+  specialist with the task.
+- No Blocking finding, but at least one **[Suggestion - SOLID/KISS]** finding →
+  `VERDICT: CONCERNS`, with the findings in `CONCERNS:`.
+- **[Nitpick]** findings go into the report only. They never change the verdict.
+
 ### Step 12 — Return summary
 
 Report the `spec.md`/`plan.md` paths, the final verdict, and a
@@ -356,3 +372,51 @@ one fixed marker line the orchestrator string-matches on: `SPEC_READY:`,
 `PLAN_READY:`, `VERDICT:`. Code-phase specialists use `SPEC_DRIFT:` when
 relevant. This is what makes handoff reliable in a prompt-driven skill with
 no real inter-agent protocol.
+
+## Java / Spring Boot review (SOLID + KISS)
+
+Source: skill `java-springboot-solid-kiss-review` (added 2026-12-01). It reviews
+Java and Spring Boot code changes for SOLID principles, KISS simplicity, and
+Spring architectural best practices.
+
+Use it in two places:
+- **Step 10:** the specialist who changes Java or Spring Boot code follows the rules while it writes.
+- **Step 11:** Qa runs the workflow on the diff of the run and maps the categories to the verdict (see Step 11).
+
+It adds to the Ponytail rules of the specialists. It does not replace them. When
+the two disagree (for example "no unrequested abstractions" against "use an
+interface"), the Ponytail rule and an explicit user decision win.
+
+### Review Workflow
+1. **Understand Context**: Read the PR/diff intent and check accompanying tests first.
+2. **Enforce KISS**:
+   - Flag unnecessary `Interface` + `Impl` pairs where only one implementation exists.
+   - Flag deeply nested conditionals; suggest guard clauses.
+   - Flag overly complex Stream pipelines; suggest extracting descriptive methods.
+   - Recommend Java `record`s for immutable DTOs.
+3. **Enforce SOLID**:
+   - **SRP**: Ensure `@RestController` only handles HTTP/DTO mapping, `@Service` holds business rules, and `Repository` handles persistence.
+   - **OCP**: Flag type-checking `if/else` or `switch` blocks; suggest Spring bean maps (Strategy pattern).
+   - **LSP/ISP**: Flag bloated interfaces and `UnsupportedOperationException` overrides.
+   - **DIP**: Reject `@Autowired` field injection; require constructor injection with `private final` fields.
+4. **Spring Boot & Data Checks**:
+   - Ensure JPA entities are never returned directly from controllers.
+   - Verify `@Transactional` is not invoked internally (self-invocation) and doesn't wrap external I/O.
+   - Check for N+1 queries and missing `@Valid` annotations.
+5. **Output Format**:
+   - Categorize findings into **[Blocking]**, **[Suggestion - SOLID/KISS]**, and **[Nitpick]**.
+   - Provide a concise code snippet showing the refactored fix for every blocking or SOLID/KISS issue.
+
+## Writing style: ASD-STE100, about 85%
+
+Write all prose in Simplified Technical English (ASD-STE100), about 85% of the way. This is a strong default, not strict conformance.
+
+- Use short sentences. Aim for 20 words or fewer for instructions, 25 or fewer for descriptions. One idea in each sentence.
+- Use the active voice and the present tense. Use the imperative for steps ("Run the build.", not "The build should be run.").
+- Use simple words: "use", not "utilize"; "start", not "commence"; "show", not "demonstrate". Do not use idioms or figures of speech.
+- Use one word for one meaning. Do not change a term in the middle of a text.
+- Keep the articles ("a", "an", "the"). Do not drop them to save space.
+- Put steps in a numbered list. Put a warning or a caution before the step it applies to.
+- Keep exact names as they are: identifiers, commands, file paths, error text, product and policy names.
+- The other 15%: break a rule when it would add ambiguity, lose a technical fact, or make the text harder to read.
+- This rule does not apply to code, commit-message formats, quoted text, or a format the user asks for.

@@ -1,0 +1,11 @@
+{
+  "name": "wizard",
+  "owner": { "name": "hmer" },
+  "plugins": [
+    {
+      "name": "wizard",
+      "source": "./",
+      "description": "Spec-driven task orchestrator (Blake/Archie/Quinn) with knowledge-graph context injection."
+    }
+  ]
+}

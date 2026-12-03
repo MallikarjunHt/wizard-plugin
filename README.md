@@ -21,6 +21,30 @@ design rationale.
 
 User-level runtime config still lives outside the plugin, at `~/.wizard/config.json`, created/edited via `/wizard:wiz setup`.
 
+## Install
+
+The repo is its own marketplace (`.claude-plugin/marketplace.json`).
+
+```
+/plugin marketplace add MallikarjunHt/wizard-plugin
+/plugin install wizard@wizard
+/wizard:wiz setup
+```
+
+For a local clone, use the clone path in place of `MallikarjunHt/wizard-plugin`.
+
+## Make wizard the default orchestrator
+
+A plugin cannot set the default agent itself. Add this line to the user settings, `~/.claude/settings.json`:
+
+```json
+"agent": "wizard:wizard"
+```
+
+Every new session then starts as the Wizard orchestrator. To undo it, delete the line. The orchestrator
+file `agents/wizard.md` has no `tools:` line on purpose: the agent needs all tools to run the skill,
+ask for gate approvals and spawn the specialists.
+
 ## Local testing
 
 ```bash
