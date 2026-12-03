@@ -18,6 +18,7 @@ design rationale.
 - `scripts/wizard-retrieve.sh` — unified knowledge retrieval (LuceneDb -> relational graph -> grep fallback).
 - `scripts/wizard/` — the Python `knowledge` CLI (`/wiz knowledge status|rebuild|index|links|search`), preserving the original nested `wizard.wizard.cli` package layout.
 - `scripts/install.sh`, `scripts/install-hooks.sh`, `scripts/git-hooks/` — optional git-hook automation that refreshes the knowledge index on checkout/commit.
+- `scripts/install-knowledge.sh` — one-time knowledge setup: LuceneDb clone and jar, relational graph, optional index. See Install.
 
 User-level runtime config still lives outside the plugin, at `~/.wizard/config.json`, created/edited via `/wizard-orchestrator:wiz setup`.
 
@@ -29,13 +30,41 @@ prefix, so this plugin uses its own prefix. The marketplace keeps the name `wiza
 
 The repo is its own marketplace (`.claude-plugin/marketplace.json`).
 
-```
-/plugin marketplace add MallikarjunHt/wizard-plugin
-/plugin install wizard-orchestrator@wizard
-/wizard-orchestrator:wiz setup
-```
+1. Add the marketplace: `/plugin marketplace add MallikarjunHt/wizard-plugin`
+2. Install the plugin: `/plugin install wizard-orchestrator@wizard`
+3. Run the setup: `/wizard-orchestrator:wiz setup`
+4. Run the knowledge install script from the plugin folder: `bash scripts/install-knowledge.sh`
 
 For a local clone, use the clone path in place of `MallikarjunHt/wizard-plugin`.
+
+The install script needs these prerequisites:
+
+- git
+- JDK 21. The script uses `JAVA_HOME` when it is set. Otherwise it uses `java` on `PATH`.
+- Maven (`mvn`)
+- Python 3 (`python3` or `python`). The script does not check the version.
+
+The script names any missing item and stops before it changes anything.
+
+A marketplace install keeps the plugin in the Claude plugin cache. Either clone this repo and run the script from the clone, or run it from the cache path. Set `WIZARD_LUCENEDB_DIR` to a writable folder first, for example `export WIZARD_LUCENEDB_DIR=/c/projects/LuceneDb`.
+
+The script runs these steps in order:
+
+1. Check the prerequisites.
+2. Clone LuceneDb, or update it with `git pull --ff-only`.
+3. Build `target/lucenedb.jar` with Maven. The build runs the LuceneDb tests. Each run takes about 1 to 3 minutes.
+4. Build the relational graph for your working directory. Run the setup step first.
+5. Build the LuceneDb index. This step is optional.
+
+Steps 4 and 5 need `~/.wizard/config.json`. The script does not write that file. Graphify is NOT installed by this script. The script only reports when `graphify-out/` is missing.
+
+Use `--index` to build the index without a question. Use `--no-index` to skip it. The script then prints the command to run later. Without a flag, the script asks only in a terminal.
+
+Run `bash scripts/install-knowledge.sh -h` to show the usage text.
+
+The script is safe to run again.
+
+A fresh LuceneDb clone has no `models/model.onnx`. Search uses keywords only until you add the model. See `models/README.md` in the LuceneDb folder.
 
 ## Make wizard the default orchestrator
 
